@@ -37,7 +37,7 @@ flowchart LR
 | `src/export.py` | Writes generated stories and scores to JSON and Markdown. |
 | `main.py` | The command-line entry point. |
 
-For an implementation-level explanation of the optional candidate generator, see [Markov-chain generator](Markov-chain-generator).
+For implementation-level explanations of the two creation paths, see [Story-combination generator](Story-combination-generator) and [Markov-chain generator](Markov-chain-generator).
 
 ## Typical workflow
 

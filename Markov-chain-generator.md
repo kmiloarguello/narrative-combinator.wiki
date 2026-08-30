@@ -64,6 +64,48 @@ Repeated transitions are kept as repeated entries. That gives common transitions
 
 The implementation supports a higher order such as `order=2`, where a two-word state predicts the next word. The CLI currently uses the default order of one word.
 
+## How the next word is "predicted"
+
+The word *prediction* here means a lookup plus random weighted choice. It is not semantic understanding and there is no trained neural network, embedding, or hidden model.
+
+For the current state, the implementation effectively does:
+
+```python
+nexts = chain.get(current_state)
+next_word = random.choice(nexts)
+```
+
+For example, if training produced this internal list:
+
+```python
+chain[("the",)] = ["cat", "light", "light"]
+```
+
+then the observed counts are:
+
+| Transition | Count | Probability selected |
+| --- | ---: | ---: |
+| `the → cat` | 1 | 1/3 (33.3%) |
+| `the → light` | 2 | 2/3 (66.7%) |
+
+The probability is simply:
+
+```text
+count(current word → candidate word)
+─────────────────────────────────────
+total transitions recorded for current word
+```
+
+After choosing `light`, the generator changes state to `light` and repeats the same lookup. If no transition starts with the current word, generation stops early. This is why the output is locally based on observed word order but cannot ensure global meaning or a complete narrative.
+
+With `order=2`, the lookup uses the last two words instead:
+
+```python
+chain[("the", "cat")] = ["sat"]
+```
+
+That adds a little context, but the project’s small training corpus means two-word states are more likely to have no continuation.
+
 ## Step 3: Generating a candidate
 
 `generate_text()` performs this process:
